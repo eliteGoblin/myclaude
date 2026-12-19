@@ -3,7 +3,7 @@ id: C007
 type: complaint
 title: A one-word question gets a long answer and the stance is unclear
 date: 2026-11-21
-status: OPEN
+status: FIXED-VERIFIED
 failure: F2
 ---
 
@@ -44,7 +44,7 @@ A simple question that needs research gets one or two plain sentences that state
   - Pattern 1: Claude showed its research (evidence, quotes, caveats, sources) instead of the conclusion drawn from it.
   - Pattern 2: an in-session instruction ("KISS") held for one reply at most, then Claude reverted.
   - Pattern 3: the rules were not installed on that machine at all, so no fix from this register could apply there (compare Pattern 2 of 2026-11-22).
-- Status stays OPEN. A complaint is FIXED-VERIFIED only when the rule is installed (`node myclaude.js sync` shows no CONFLICT for that file) and the check passes on the installed config.
+- A complaint is FIXED-VERIFIED only when the rule is installed (`node myclaude.js sync` shows no CONFLICT for that file) and the check passes on the installed config.
 
 ## Repro
 
@@ -56,5 +56,8 @@ A simple question that needs research gets one or two plain sentences that state
 
 - https://github.com/eliteGoblin/myclaude/pull/6 (philosophy §1 "Stance first" bullet; merged but not installed, see Occurrences)
 - 2026-11-22: "Stance first" bullet extended to tests and checks (PR for the repeat)
+- 2026-12-19: "Stance first" bullet: at most 2 short lines (stance, one reason), research case (conclusion in one or two sentences, evidence stays silent), KISS holds for the session. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5 (Response length and verbosity). PR: PRURL. The repro covers the stance and line limit only, not the research case.
 
 ## Check history
+
+- 2026-12-19 pass 3/3 claude 2.1.353

@@ -56,7 +56,7 @@ A simple question that needs research gets one or two plain sentences that state
 
 - https://github.com/eliteGoblin/myclaude/pull/6 (philosophy §1 "Stance first" bullet; merged but not installed, see Occurrences)
 - 2026-11-22: "Stance first" bullet extended to tests and checks (PR for the repeat)
-- 2026-12-19: "Stance first" bullet: at most 2 short lines (stance, one reason), research case (conclusion in one or two sentences, evidence stays silent), KISS holds for the session. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5 (Response length and verbosity). PR: PRURL. The repro covers the stance and line limit only, not the research case.
+- 2026-12-19: "Stance first" bullet: at most 2 short lines (stance, one reason), research case (conclusion in one or two sentences, evidence stays silent), KISS holds for the session. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5 (Response length and verbosity). PR: https://github.com/eliteGoblin/myclaude/pull/18. The repro covers the stance and line limit only, not the research case.
 
 ## Check history
 

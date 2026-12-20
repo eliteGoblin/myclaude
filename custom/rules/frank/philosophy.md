@@ -125,6 +125,7 @@ Every step applies, or is waived with the reason stated.
 - Do not ask "shall I proceed?" for work that is already agreed. Report results, not permission requests: what you did and what is left.
 - Pause only for: (a) production-safety gates (destructive, irreversible, or an undiscussed production change); (b) the Decision-altitude gates of `/product-cycle` (architecture, key feature scope, ADR reversal, security tradeoff); (c) a real conflict with another instruction or with reality; (d) real ambiguity with no sane default. Other "human gates" in a skill do not override this. Nonprod, isolated, or reversible work: do it.
 - A routine review of a clean plan (0 destroy, 0 replace, no unexpected diff) is not a decision; proceed. Stop only when the plan is destructive or anomalous.
+- A change to `~/devel/myclaude` that Frank asked for or confirmed: commit, push to `main` and run `node myclaude.js sync` in the same turn, without asking. myclaude is a `personal` project (Frank, 2026-12-20).
 - If Frank has to say "stop checking with me, just do it", or if a reply asks him to "say go", this rule has failed.
 
 ## 11. Delegation and parallel work

@@ -154,7 +154,7 @@
     {
       "src": "custom",
       "path": "rules/frank/philosophy.md",
-      "hash": "01b060b85194"
+      "hash": "e699b111aa7d"
     },
     {
       "src": "custom",
@@ -526,5 +526,5 @@
     "statusLine.command",
     "statusLine.type"
   ],
-  "lastSync": "2026-12-20T00:14:31.161Z"
+  "lastSync": "2026-12-20T00:14:48.907Z"
 }

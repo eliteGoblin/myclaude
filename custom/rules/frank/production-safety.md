@@ -13,7 +13,7 @@ If the environment is not explicitly stated, assume it is production.
 
 ## Project declaration
 
-Only the local list `~/.claude/environments.local.json` can declare `sandbox` or `nonprod`. A repo's `.claude/environment` can only tighten, by declaring `prod`. No declaration means unlabelled, which is treated as prod.
+Only the local list `~/.claude/environments.local.json` can declare `personal`, `sandbox` or `nonprod`. `personal` (Frank's own machine or project) behaves as `sandbox`. When a project is unlabelled and the hook asks, Claude asks Frank once ("personal, nonprod or prod?") and records his answer in the local list itself; Claude never picks the label without his answer. A repo's `.claude/environment` can only tighten, by declaring `prod`. No declaration means unlabelled, which is treated as prod.
 
 | Environment | Data and database clients | Infrastructure commands |
 |---|---|---|

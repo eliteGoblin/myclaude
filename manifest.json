@@ -154,12 +154,12 @@
     {
       "src": "custom",
       "path": "rules/frank/philosophy.md",
-      "hash": "5d107682d8f4"
+      "hash": "01b060b85194"
     },
     {
       "src": "custom",
       "path": "rules/frank/production-safety.md",
-      "hash": "9fc195fd7c23"
+      "hash": "26ee532daa7c"
     },
     {
       "src": "custom",
@@ -274,12 +274,12 @@
     {
       "src": "custom",
       "path": "scripts/hooks/env-guard-fsun.js",
-      "hash": "92402f6d0397"
+      "hash": "28aaa7a6c1ea"
     },
     {
       "src": "custom",
       "path": "scripts/hooks/env-guard-rules.json",
-      "hash": "6a3cb9e4d885"
+      "hash": "f6b7c6393e8e"
     },
     {
       "src": "custom",
@@ -338,7 +338,7 @@
     {
       "src": "custom",
       "path": "settings/permissions.json",
-      "hash": "da1cc47d5705",
+      "hash": "eed6a8b16805",
       "kind": "settings"
     },
     {
@@ -350,7 +350,7 @@
     {
       "src": "custom",
       "path": "settings/pretooluse-guards.json",
-      "hash": "87e55cd8cf64",
+      "hash": "bfefe19f8d79",
       "kind": "settings"
     },
     {
@@ -509,63 +509,13 @@
     "attribution.sessionUrl",
     "enabledPlugins.pyright-lsp@claude-plugins-official",
     "env.CLAUDE_CODE_SUBAGENT_MODEL",
-    "hooks.PreToolUse[matcher=Bash|cmd=CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qiE '(^|[;&|]\\s*)(sudo\\s+)?rm\\s' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[rR]|--recursive' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[fF]|--force'; then echo 'BLOCKED by production-safety: rm with recursive+force. Use trash or rm -r without -f.' >&2; exit 2; fi;CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qiE '\\b(DROP\\s+(TABLE|DATABASE|SCHEMA)|TRUNCATE\\s|DELETE\\s+FROM|ALTER\\s+TABLE|FLUSH(ALL|DB))\\b'; then jq -cn --arg r 'production-safety: destructive SQL/redis statement — confirm env + target + rollback' '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"ask\",permissionDecisionReason:$r}}'; fi; exit 0]",
+    "hooks.PreToolUse[matcher=Bash|cmd=CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qiE '(^|[;&|]\\s*)(sudo\\s+)?rm\\s' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[rR]|--recursive' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[fF]|--force'; then echo 'BLOCKED by production-safety: rm with recursive+force. Use trash or rm -r without -f.' >&2; exit 2; fi;node \"$HOME/.claude/scripts/hooks/env-guard-fsun.js\" || printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"production-safety: guard could not run\"}}']",
     "hooks.SessionStart[matcher=|cmd=node \"$HOME/.claude/scripts/hooks/session-alias-hint-fsun.js\"]",
     "hooks.Stop[matcher=|cmd=node \"$HOME/.claude/scripts/hooks/session-save-gate-fsun.js\"]",
     "hooks.Stop[matcher=|cmd=node \"$HOME/.claude/scripts/hooks/stop-verify-gate-fsun.js\"]",
     "outputStyle",
-    "permissions.ask[Bash(aws * delete-*)]",
-    "permissions.ask[Bash(aws --profile * iam *)]",
-    "permissions.ask[Bash(aws --profile * s3 rm *)]",
-    "permissions.ask[Bash(aws iam *)]",
-    "permissions.ask[Bash(aws s3 rm *)]",
-    "permissions.ask[Bash(aws secretsmanager *)]",
-    "permissions.ask[Bash(aws sqs purge-queue *)]",
-    "permissions.ask[Bash(az * delete *)]",
-    "permissions.ask[Bash(bq query *)]",
-    "permissions.ask[Bash(bq rm *)]",
-    "permissions.ask[Bash(cdk deploy *)]",
-    "permissions.ask[Bash(cdk destroy *)]",
-    "permissions.ask[Bash(find * -delete*)]",
-    "permissions.ask[Bash(find * -exec rm*)]",
-    "permissions.ask[Bash(gcloud * add-iam-policy-binding *)]",
-    "permissions.ask[Bash(gcloud * delete *)]",
-    "permissions.ask[Bash(gcloud * remove-iam-policy-binding *)]",
-    "permissions.ask[Bash(gcloud iam *)]",
-    "permissions.ask[Bash(gcloud secrets *)]",
-    "permissions.ask[Bash(gcloud storage rm *)]",
-    "permissions.ask[Bash(gh release create *)]",
-    "permissions.ask[Bash(git branch -D *)]",
-    "permissions.ask[Bash(git push * --force*)]",
-    "permissions.ask[Bash(git push * -f *)]",
-    "permissions.ask[Bash(git push * -f)]",
-    "permissions.ask[Bash(git push --force*)]",
-    "permissions.ask[Bash(git push -f *)]",
-    "permissions.ask[Bash(git reset --hard*)]",
-    "permissions.ask[Bash(gsutil rm *)]",
-    "permissions.ask[Bash(helm delete *)]",
-    "permissions.ask[Bash(helm uninstall *)]",
-    "permissions.ask[Bash(kubectl * delete *)]",
-    "permissions.ask[Bash(kubectl config use-context *)]",
-    "permissions.ask[Bash(kubectl delete *)]",
-    "permissions.ask[Bash(kubectl drain *)]",
-    "permissions.ask[Bash(kubectl scale *)]",
-    "permissions.ask[Bash(mysql *)]",
-    "permissions.ask[Bash(npm publish *)]",
-    "permissions.ask[Bash(psql *)]",
-    "permissions.ask[Bash(pulumi destroy *)]",
-    "permissions.ask[Bash(pulumi up *)]",
-    "permissions.ask[Bash(redis-cli *)]",
-    "permissions.ask[Bash(rm -fr *)]",
-    "permissions.ask[Bash(rm -r *)]",
-    "permissions.ask[Bash(rm -rf *)]",
-    "permissions.ask[Bash(terraform apply *)]",
-    "permissions.ask[Bash(terraform destroy *)]",
-    "permissions.ask[Bash(terraform destroy)]",
-    "permissions.ask[Bash(tofu apply *)]",
-    "permissions.ask[Bash(tofu destroy *)]",
-    "permissions.ask[Bash(twine upload *)]",
     "permissions.deny[Edit(~/.aws/**)]",
+    "permissions.deny[Edit(~/.claude/environments.local.json)]",
     "permissions.deny[Edit(~/.config/gh/**)]",
     "permissions.deny[Edit(~/.kube/**)]",
     "permissions.deny[Edit(~/.ssh/**)]",
@@ -576,5 +526,5 @@
     "statusLine.command",
     "statusLine.type"
   ],
-  "lastSync": "2026-11-21T23:48:26.338Z"
+  "lastSync": "2026-12-20T00:14:31.161Z"
 }

@@ -183,7 +183,8 @@ function within(dir, root) { return dir === root || dir.startsWith(root.endsWith
 function registry(home) {
   try {
     const data = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'environments.local.json'), 'utf8'));
-    return Object.entries(data).filter(([p, v]) => path.isAbsolute(p) && VALID_ENVS.has(v)).map(([p, v]) => [real(p), v]);
+    // 'personal' (Frank's own machine or project) behaves as a sandbox: no prompt.
+    return Object.entries(data).map(([p, v]) => [p, v === 'personal' ? 'sandbox' : v]).filter(([p, v]) => path.isAbsolute(p) && VALID_ENVS.has(v)).map(([p, v]) => [real(p), v]);
   } catch { return []; }
 }
 

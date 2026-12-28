@@ -273,6 +273,11 @@
     },
     {
       "src": "custom",
+      "path": "scripts/hooks/desktop-vm-guard.js",
+      "hash": null
+    },
+    {
+      "src": "custom",
       "path": "scripts/hooks/env-guard-fsun.js",
       "hash": "28aaa7a6c1ea"
     },
@@ -315,6 +320,12 @@
       "src": "custom",
       "path": "settings/attribution.json",
       "hash": "a1c14e9eec8e",
+      "kind": "settings"
+    },
+    {
+      "src": "custom",
+      "path": "settings/desktop-vm-guard.json",
+      "hash": null,
       "kind": "settings"
     },
     {
@@ -393,6 +404,11 @@
       "src": "custom",
       "path": "skills/deep-research/SURVEY.md",
       "hash": "57e9154036f6"
+    },
+    {
+      "src": "custom",
+      "path": "skills/desktop-vm-guard/SKILL.md",
+      "hash": null
     },
     {
       "src": "custom",

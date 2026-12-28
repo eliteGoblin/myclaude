@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "node \"$HOME/.claude/scripts/hooks/desktop-vm-guard.js\""
+          }
+        ]
+      }
+    ]
+  }
+}

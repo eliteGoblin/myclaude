@@ -21,7 +21,7 @@ Every item fixes at least one named failure mode.
 | Kind | Budget | Now |
 |---|---|---|
 | Always-on rules (loaded every session) | ≤ 4 files, ≤ 400 lines; each file ≤ 200 lines | 4 files, 316 lines |
-| Model-invoked skills (description loaded every session) | ≤ 15 | 14 |
+| Model-invoked skills (description loaded every session) | ≤ 15 | 16 |
 | Agents | ≤ 10 | 10 |
 | Commands (typed by Frank; never start by themselves) | ≤ 10 | 7 |
 
@@ -64,6 +64,7 @@ To add an item at a limit, remove or merge another item first. Frank can change 
 | `skills/config-management/` | skill | custom | myclaude mechanics, monthly review, improvement rule | F6 | 2026-09-28 |
 | `skills/observability-buildout/` | skill | custom | Observability method: OpenTelemetry, SLOs, burn-rate alerts (vendor-neutral) | W, F3 | 2026-09-28 |
 | `skills/complaints/` | skill | custom | Register of Frank's complaints and feature requests (`requirements/complaints/`): exact quotes, repeatable checks, closed only when the check passes; `complaints check` also catches regressions after config changes | F6 | 2026-11-01 |
+| `skills/site-blocking/` | skill | custom | Blocked site categories (novel-reading), the site list `sites.txt`, and the block method per machine | W | 2026-12-29 |
 | `commands/ticket-sizing.md` | skill (command file, model-invoked) | custom | Team story-point standard; used | W | 2026-09-28 |
 
 ## Commands (typed by Frank)

@@ -442,6 +442,16 @@
     },
     {
       "src": "custom",
+      "path": "skills/site-blocking/sites.txt",
+      "hash": null
+    },
+    {
+      "src": "custom",
+      "path": "skills/site-blocking/SKILL.md",
+      "hash": null
+    },
+    {
+      "src": "custom",
       "path": "skills/tdd/",
       "hash": "9252e7f2906f",
       "forkedFrom": {

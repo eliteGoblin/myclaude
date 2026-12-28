@@ -1,0 +1,7 @@
+# One domain per line. A "# category:" line starts a category from the table in SKILL.md.
+
+# category: novel-reading
+kanunu8.com
+99csw.com
+qidian.com
+zglibrary.com

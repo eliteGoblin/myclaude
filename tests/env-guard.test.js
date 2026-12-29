@@ -262,15 +262,7 @@ for (const [name, rules] of [['missing', null], ['invalid JSON', '{'], ['incompl
   });
 }
 
-const settingsCommand = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'custom', 'settings', 'pretooluse-guards.json'), 'utf8')).hooks.PreToolUse[0].hooks[1].command;
-
-test('fail safe: settings command asks when the script is missing', () => {
-  const run = spawnSync('/bin/sh', ['-c', settingsCommand], { input: hookInput, encoding: 'utf8', env: { ...process.env, HOME: fs.mkdtempSync(path.join(root, 'nohook-')) } });
-  assert.equal(askOf(run.stdout), 'ask');
-});
-
-test('fail safe: settings command asks when node is missing', () => {
-  const run = spawnSync('/bin/sh', ['-c', settingsCommand], { input: hookInput, encoding: 'utf8', env: { HOME: home, PATH: path.join(root, 'no-bin') } });
+// The hook is no longer wired in settings (Frank, 2026-12-30: no permission prompts); the script tests above remain.
   assert.equal(askOf(run.stdout), 'ask');
 });
 

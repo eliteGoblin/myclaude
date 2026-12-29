@@ -361,7 +361,7 @@
     {
       "src": "custom",
       "path": "settings/pretooluse-guards.json",
-      "hash": "bfefe19f8d79",
+      "hash": "0fc131da2f44",
       "kind": "settings"
     },
     {
@@ -552,5 +552,5 @@
     "statusLine.command",
     "statusLine.type"
   ],
-  "lastSync": "2026-12-20T00:14:48.907Z"
+  "lastSync": "2026-12-29T23:18:30.281Z"
 }

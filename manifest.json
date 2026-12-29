@@ -274,7 +274,7 @@
     {
       "src": "custom",
       "path": "scripts/hooks/desktop-vm-guard.js",
-      "hash": null
+      "hash": "7fef4cd6a122"
     },
     {
       "src": "custom",
@@ -325,7 +325,7 @@
     {
       "src": "custom",
       "path": "settings/desktop-vm-guard.json",
-      "hash": null,
+      "hash": "65f107645460",
       "kind": "settings"
     },
     {
@@ -408,7 +408,7 @@
     {
       "src": "custom",
       "path": "skills/desktop-vm-guard/SKILL.md",
-      "hash": null
+      "hash": "a14836f88796"
     },
     {
       "src": "custom",
@@ -443,12 +443,12 @@
     {
       "src": "custom",
       "path": "skills/site-blocking/sites.txt",
-      "hash": null
+      "hash": "7348bb70565e"
     },
     {
       "src": "custom",
       "path": "skills/site-blocking/SKILL.md",
-      "hash": null
+      "hash": "75d186e16bfa"
     },
     {
       "src": "custom",
@@ -552,5 +552,5 @@
     "statusLine.command",
     "statusLine.type"
   ],
-  "lastSync": "2026-12-29T23:18:30.281Z"
+  "lastSync": "2026-12-29T23:18:54.427Z"
 }

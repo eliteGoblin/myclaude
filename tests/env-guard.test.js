@@ -263,8 +263,6 @@ for (const [name, rules] of [['missing', null], ['invalid JSON', '{'], ['incompl
 }
 
 // The hook is no longer wired in settings (Frank, 2026-12-30: no permission prompts); the script tests above remain.
-  assert.equal(askOf(run.stdout), 'ask');
-});
 
 test('environment: invalid file value is unlabelled', () => {
   const d = path.join(home, 'work', 'bad');

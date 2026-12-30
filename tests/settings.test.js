@@ -90,3 +90,18 @@ test('applyFragments merges into the live file, tracks owned leaves, removes lea
   assert.equal(second.merged.hooks.Stop.length, 1);
   assert.equal(readJson(settingsFile).model, 'm');
 });
+
+test('applyFragments with a skipped fragment: its installed values stay, the other fragments are still merged', () => {
+  const { ctx } = makeTempCtx();
+  write(path.join(ctx.claudeHome, 'settings.json'), JSON.stringify({ statusLine: { command: 'local edit' } }));
+  const lineFrag = path.join(ctx.customDir, 'settings/statusline.json');
+  const hooksFrag = path.join(ctx.customDir, 'settings/hooks.json');
+  write(lineFrag, JSON.stringify({ statusLine: { command: 'from source' } }));
+  write(hooksFrag, JSON.stringify({ hooks: { SessionStart: [startHook] } }));
+
+  const r = applyFragments(ctx, [lineFrag, hooksFrag], ['statusLine.command'], [lineFrag]);
+  assert.equal(r.merged.statusLine.command, 'local edit', 'the refused fragment is not written and not removed as stale');
+  assert.equal(r.merged.hooks.SessionStart.length, 1, 'the other fragment is merged');
+  assert.deepEqual(r.stale, []);
+  assert.ok(r.owned.includes('statusLine.command'));
+});

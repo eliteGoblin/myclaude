@@ -41,10 +41,10 @@ Each line names its source. Checked 2026-12-31 on the machine where the session 
 
 - FACT: the installed `~/.claude/rules/frank/philosophy.md` has none of the earlier F2 fixes. `grep -c` for "Stance first", "Dense gist" and "Before sending, delete" gives 0 in the installed file and 1 in `origin/main` (dc82d1c).
 - FACT: the myclaude checkout on that machine has no common history with `origin/main` (`git merge-base main origin/main` prints nothing; `git status -sb` says "ahead 89, behind 37"). `requirements/complaints/` and the `complaints` command do not exist in that checkout.
-- FACT: 14 always-on rule files with 1,031 lines are installed there (`wc -l ~/.claude/rules/frank/*.md ~/.claude/rules/common/*.md`). The budget in `docs/INVENTORY.md` is 4 files and 400 lines. Four of the files were merged into `philosophy.md` long ago and are still loaded: `preferences.md`, `critical-verification.md`, `learn-from-mistakes.md`, `pr-workflow.md`. So the rules that ask for labels and for "not exercised" lists are loaded twice, and the older copy has no length limit.
+- FACT: 14 always-on rule files with 1,031 lines are installed there (`wc -l ~/.claude/rules/frank/*.md ~/.claude/rules/common/*.md`). The budget in `docs/INVENTORY.md` is 4 files and 400 lines. Four superseded files are still loaded: `preferences.md`, `critical-verification.md` and `learn-from-mistakes.md` were merged into `philosophy.md`, and `pr-workflow.md` became the `pr-workflow` skill. So the rules that ask for labels and for "not exercised" lists are loaded twice, and the older copy has no length limit.
 - FACT: `"outputStyle": "Concise"` (`custom/settings/output-style.json`) is not installed there. `grep outputStyle ~/.claude/settings.json` finds nothing; `node myclaude.js diff` in that checkout reports `MISSING custom settings/output-style.json`.
 - FACT: the checks fail on that installed config. `node myclaude.js complaints check C007 C009` (run from a clone of `origin/main`, claude 2.1.358, not recorded): C007, which is FIXED-VERIFIED, fails 0/3 (`maxLines` 4 and 5 > 3; no stance label in 3 of 3 runs). C009 fails 0/3 (`maxLines` 6, 6 and 5 > 2).
-- INFERENCE (not verified): this is the same cause as C007 pattern 2 (2026-11-22) and pattern 3 (2026-12-19): the fixes are in the repo and are not installed on the machine. In all three recorded repeats the fix text was not installed where the complaint happened. The register has no case yet where the installed fix text failed.
+- INFERENCE (not verified): this is the same cause as C007 pattern 2 (2026-11-22) and pattern 3 (2026-12-19): the fixes are in the repo and are not installed on the machine. In the two C007 repeats of 2026-11-22 and 2026-12-19, and in this complaint, the fix text was not installed where the complaint happened.
 - INFERENCE (not verified): the rules also conflict, and length wins. The old `philosophy.md` §1 ("about 5 short lines") was installed in that session and was not followed. The texts that push length are listed below.
 
 ## Rule texts that conflict with short replies
@@ -57,7 +57,7 @@ Quoted from `custom/rules/frank/philosophy.md` and `production-safety.md` on `or
 | §7 "If end-to-end verification cannot be completed, list each checkpoint that was not exercised and why, and hand it back." and "run it or write NOT VERIFIED" | A "not exercised" list in every status reply. The Stop hook `stop-verify-gate-fsun.js` also asks for the words "NOT VERIFIED". |
 | §4 "Each one cites its source", the FACT / INFERENCE / ASSUMPTION labels, and "**Your decision:** ... **My concern:** ... **My suggestion:**" | Bold labelled sections. §4 already says "Citations stay short and do not make the answer longer (§1)"; the stale `critical-verification.md` copy has no such limit. |
 | §10 "Report results, not permission requests: what you did and what is left." | A full status report after each step. |
-| §1 "Longer output only when Frank asks for a plan, design, or document, or when a production-safety gate needs it." with production-safety "state: what you're about to run, where, why, and what's not reversible" and "What ran, where, and the outcome is summarised back to me." | Any reply near a production step is read as exempt from the size limit. |
+| §1 "Longer output only when Frank asks for a plan, design, or document, or when a production-safety gate needs it." with production-safety "state: **what** you're about to run, **where** (env + target), **why**, and **what's not reversible**" and "What ran, where, and the outcome is summarised back to me." | Any reply near a production step is read as exempt from the size limit. |
 | No rule about a decision that waits for Frank | The session agent reported harness reminders that ask to repeat a pending decision in full. That text is outside myclaude and was not read here (not verified). No myclaude rule limits the repeat. |
 
 How to resolve it: §4, §5, §7 and §10 decide what Claude checks and what is true. §1 decides what is printed in chat. State that once, in §1, and give the unverified part a fixed small form (one line). The only reply that may exceed the size limit without a request from Frank is the production-safety gate text itself (what, where, why, not reversible).
@@ -85,7 +85,7 @@ Not found: a repo that sets the reply budget from the length of the question (Fr
 
 ## Recommended fix (not applied)
 
-Before any change, an action the register already requires (C007: "FIXED-VERIFIED only when the rule is installed"): install `origin/main` on the machine of this complaint per `INSTALL.md` and `CLEANUP.md`. That brings the "Stance first", "Dense gist" and pre-send bullets and the `Concise` output style, and it removes the four stale rule files. Then run `node myclaude.js complaints check` there.
+Before any change, an action the register already requires (C007: "FIXED-VERIFIED only when the rule is installed"): install `origin/main` on the machine of this complaint per `INSTALL.md` and `CLEANUP.md`. That brings the "Stance first", "Dense gist" and pre-send bullets and the `Concise` output style. The install does not remove the four stale rule files: Frank names them and they move to the backup (`INSTALL.md` step 6). Then run `node myclaude.js complaints check` there.
 
 One change: edit one bullet of philosophy §1 in place. No new section, no new file.
 
@@ -103,7 +103,7 @@ Proposed:
 
 Source: this complaint (Frank's number "3-5 size of my Q"); https://code.claude.com/docs/en/output-styles (the `Concise` style keeps only safety content at full length); michael-denyer/claude-output-styles `signal.md` ("Length tracks the question").
 
-Deliberately not recommended now: a hook. The evidence does not support it yet: in every recorded repeat the fix text was not installed. If C009 still fails after the install and this edit, the next step is one Node hook script written with `own` (ideas: productowner-ro/claude-code-brevity-hook, caveman's per-turn reminder). On UserPromptSubmit it prints one line with the word budget for this reply, computed from `prompt` (before the reply, so it prevents). On Stop it counts `last_assistant_message` and shows a `systemMessage` to Frank when the reply is over the budget (after the reply, so it only measures; no block).
+Deliberately not recommended now: a hook. The evidence does not support it yet: in this complaint and in the two C007 repeats named above, the fix text was not installed. If C009 still fails after the install and this edit, the next step is one Node hook script written with `own` (ideas: productowner-ro/claude-code-brevity-hook, caveman's per-turn reminder). On UserPromptSubmit it prints one line with the word budget for this reply, computed from `prompt` (before the reply, so it prevents). On Stop it counts `last_assistant_message` and shows a `systemMessage` to Frank when the reply is over the budget (after the reply, so it only measures; no block).
 
 ## Repro
 

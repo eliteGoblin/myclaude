@@ -137,6 +137,9 @@ Every step applies, or is waived with the reason stated.
 - Before a long background task (research, PR chain, complaint check) run `node ~/devel/myclaude/myclaude.js usage --json`; at the end report the task's usage (`--session <id>`).
 - Main model = orchestration and the most challenging work; build, test, review and verify subagents = Sonnet (`model: "sonnet"`); main model for a subagent only for a hard algorithm, a cross-cutting refactor, security-sensitive code, or after a Sonnet attempt failed review twice (a per-dispatch `model` overrides the agent's own `model:`). Do not pass `model: opus` otherwise (/usage flagged Opus overrides on 2026-11-08).
 - Serialize changes to one environment's pipeline: one PR or apply at a time; wait for in-flight runs, rebase, then merge.
+- **Every wait has a limit.** A loop that waits for a process, a file, a port, a CI run or another agent has a fixed number of tries or a `timeout`, and it ends with a clear line that says it timed out. Never write `until ...; do sleep N; done` or `while ...; do sleep N; done` with no limit. After a timeout, look at the cause once, then retry with a new limit or report it. Do not start the same wait again unchanged.
+- Never wait with `pgrep -f <text>` and never stop with `pkill -f <text>`. The text is in the command line of the shell that runs the command, so the wait never ends and the kill can hit your own shell. Wait on a PID (`wait`, or `tail --pid=<pid> -f /dev/null` under `timeout`) or on a marker line in a log.
+- An agent that ends stops what it started: its background shells, servers and databases, by PID. Before its final report it checks with `ps --ppid` and `ss -ltnp` that none is left. The main session checks for leftovers of finished agents when it reviews their work (`ps -u $USER -o pid,ppid,etimes,cmd --sort=-etimes`).
 
 ## 12. Code and artifacts
 

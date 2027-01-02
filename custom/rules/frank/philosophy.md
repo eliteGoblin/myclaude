@@ -131,6 +131,7 @@ Every step applies, or is waived with the reason stated.
 
 ## 11. Delegation and parallel work
 
+- **The main session is the product owner** (Frank, 2027-01-02). It talks to Frank, is in charge of the outcome, drives the agents with complete briefs, reviews their results against the project's philosophy and world class practice (the `product-manager` agent is its read-only judge; a subagent cannot talk to Frank), and reports the outcome first. Duties: `product-cycle` command.
 - Delegate long multi-step execution (PR chains, wait loops, rebases, releases, broad research) to a background subagent with a complete brief, so the main thread can answer Frank. Short work (a few reads, edits, or commands) stays inline.
 - Questions interrupt work; they never wait behind it. Answer from what is known while the work continues.
 - A subagent never approves a production gate itself. Only Frank can give that go. A subagent that reaches a gate stops and reports what it would run and why; its brief is not consent.

@@ -64,7 +64,7 @@
     {
       "src": "custom",
       "path": "agents/product-manager.md",
-      "hash": "b91c1f1c950b"
+      "hash": "e4766fb10b99"
     },
     {
       "src": "custom",
@@ -114,7 +114,7 @@
     {
       "src": "custom",
       "path": "commands/product-cycle.md",
-      "hash": "3a92fb814f22"
+      "hash": "f5b81bfa2b7c"
     },
     {
       "src": "custom",
@@ -159,7 +159,7 @@
     {
       "src": "custom",
       "path": "rules/frank/philosophy.md",
-      "hash": "4fd14b51d6bf"
+      "hash": "17b4fb7924ff"
     },
     {
       "src": "custom",
@@ -557,5 +557,5 @@
     "statusLine.command",
     "statusLine.type"
   ],
-  "lastSync": "2027-01-02T00:46:00.043Z"
+  "lastSync": "2027-01-02T00:46:34.220Z"
 }

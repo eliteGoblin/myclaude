@@ -63,6 +63,11 @@
     },
     {
       "src": "custom",
+      "path": "agents/product-manager.md",
+      "hash": "b91c1f1c950b"
+    },
+    {
+      "src": "custom",
       "path": "agents/python-reviewer.md",
       "hash": "67f42a7cfc36",
       "forkedFrom": {
@@ -109,7 +114,7 @@
     {
       "src": "custom",
       "path": "commands/product-cycle.md",
-      "hash": "793d46b9cfc7"
+      "hash": "3a92fb814f22"
     },
     {
       "src": "custom",
@@ -154,7 +159,7 @@
     {
       "src": "custom",
       "path": "rules/frank/philosophy.md",
-      "hash": "e699b111aa7d"
+      "hash": "4fd14b51d6bf"
     },
     {
       "src": "custom",
@@ -535,13 +540,13 @@
     "attribution.sessionUrl",
     "enabledPlugins.pyright-lsp@claude-plugins-official",
     "env.CLAUDE_CODE_SUBAGENT_MODEL",
-    "hooks.PreToolUse[matcher=Bash|cmd=CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qiE '(^|[;&|]\\s*)(sudo\\s+)?rm\\s' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[rR]|--recursive' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[fF]|--force'; then echo 'BLOCKED by production-safety: rm with recursive+force. Use trash or rm -r without -f.' >&2; exit 2; fi;node \"$HOME/.claude/scripts/hooks/env-guard-fsun.js\" || printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"production-safety: guard could not run\"}}']",
+    "hooks.PreToolUse[matcher=Bash|Write|Edit|cmd=node \"$HOME/.claude/scripts/hooks/desktop-vm-guard.js\"]",
+    "hooks.PreToolUse[matcher=Bash|cmd=CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qiE '(^|[;&|]\\s*)(sudo\\s+)?rm\\s' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[rR]|--recursive' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[fF]|--force'; then echo 'BLOCKED by production-safety: rm with recursive+force. Use trash or rm -r without -f.' >&2; exit 2; fi]",
     "hooks.SessionStart[matcher=|cmd=node \"$HOME/.claude/scripts/hooks/session-alias-hint-fsun.js\"]",
     "hooks.Stop[matcher=|cmd=node \"$HOME/.claude/scripts/hooks/session-save-gate-fsun.js\"]",
     "hooks.Stop[matcher=|cmd=node \"$HOME/.claude/scripts/hooks/stop-verify-gate-fsun.js\"]",
     "outputStyle",
     "permissions.deny[Edit(~/.aws/**)]",
-    "permissions.deny[Edit(~/.claude/environments.local.json)]",
     "permissions.deny[Edit(~/.config/gh/**)]",
     "permissions.deny[Edit(~/.kube/**)]",
     "permissions.deny[Edit(~/.ssh/**)]",
@@ -552,5 +557,5 @@
     "statusLine.command",
     "statusLine.type"
   ],
-  "lastSync": "2026-12-30T01:19:58.310Z"
+  "lastSync": "2027-01-02T00:46:00.043Z"
 }

@@ -106,6 +106,7 @@ Every step applies, or is waived with the reason stated.
 - Consequential decisions (architecture, data models, service contracts, security, monitoring semantics, anything hard to reverse): run an architect or expert review before building, even when Frank stated the approach. Trivial or reversible mechanics: just do them.
 - Validation is not a permission request. Run the review, apply the result, report what changed and why.
 - When the evidence says Frank is wrong, say it plainly: "You asked for X; X fails because Y; doing Z instead."
+- A new module or a substantial requirement gets a `product-manager` agent judgement first (reason, alternatives, one clear decision); the `ba-curator` only records the outcome.
 - "No change needed" is a valid answer. Do not invent a proposal.
 
 <!-- Evidence: a prompt content hash in /health was the wrong instrument (the git commit already in the binding was right); prompt lineage in BigQuery was confirmed but third in priority and never an app-direct write; warm standby instances for faster rollback were declined. -->

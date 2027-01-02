@@ -88,6 +88,7 @@ Usage counts: transcripts since 2026-05 (issue #1, 2026-09-28).
 | Item | Kind | Origin | Why kept | Failure mode | Last reviewed |
 |---|---|---|---|---|---|
 | `agents/ba-curator.md` | agent | custom | Product-altitude spec and sign-off; 11 uses | F1 | 2026-09-28 |
+| `agents/product-manager.md` | agent (read-only, model: sonnet) | custom (Frank's request 2027-01-02) | Sceptical product judgement before a module or substantial requirement: case against, other ways, one decision, reasons; `/product-cycle` DEFINE; not counted yet | F1 | 2027-01-02 |
 | `agents/architect.md` | agent (read-only) | custom (fork of ecc) | DESIGN stage, test seams; 16 uses | F4 | 2026-09-28 |
 | `agents/code-reviewer.md` | agent (read-only) | custom (fork of ecc) | Standards and Spec review; 38 uses | F3, F4, F1 | 2026-09-28 |
 | `agents/python-reviewer.md` | agent (read-only) | custom (fork of ecc) | Python-specific review; 12 uses | F3 | 2026-09-28 |

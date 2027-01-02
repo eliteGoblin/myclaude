@@ -31,7 +31,9 @@ Dispatch `ba-curator` with verb **bootstrap** IF the requirements doc structure 
 ### Stage 1 - DEFINE  (skill: clarify, then agent: ba-curator, verb: update)
 Read `~/.claude/skills/clarify/SKILL.md` and follow it with the user (it is user-invoked, so the Skill tool cannot load it). Its final step, the user confirming the shared understanding, **is HUMAN GATE 1**. Settled terms and decisions go to `CONTEXT.md` and `docs/adr/` through the `domain-modeling` skill.
 
-Then dispatch `ba-curator` with the confirmed understanding to write a short, product-altitude feature spec under `requirements/features/`: what, why, acceptance criteria (product-level, testable behaviour - NOT code detail), honest limitations. ba-curator asks the user again only if the spec would add scope beyond what was confirmed.
+For a new module or a substantial requirement, run the `product-manager` agent before the design (after the shared understanding, before the spec): show Frank its 8 sentences (stance, reason, decision) and continue only with his decision. It judges; it edits nothing.
+
+Then dispatch `ba-curator` with the confirmed understanding (and the `product-manager` outcome, when it ran) to write a short, product-altitude feature spec under `requirements/features/`: what, why, acceptance criteria (product-level, testable behaviour - NOT code detail), honest limitations. ba-curator asks the user again only if the spec would add scope beyond what was confirmed.
 
 ### Stage 2 - DESIGN  (agent: architect)
 Hand the spec to `architect`. It reads the spec, `philosophy.md`, `CONTEXT.md` and the relevant ADRs, runs its two design checks (vendor best practice first; smallest consumer contract), and returns the design, trade-offs, **the test seams**, and the decisions that need the human.

@@ -188,30 +188,86 @@ function registry(home) {
   } catch { return []; }
 }
 
-function listedEnv(cwd, home) {
-  if (!cwd || !path.isAbsolute(cwd)) return null;
-  const dir = real(cwd);
+// A git worktree belongs to the repository that made it. The main repository root is found from the
+// worktree's own `.git` file and checked by git's back-link, so a forged `.git` file cannot borrow a label.
+function mainRepoOf(dir) {
+  try {
+    for (let d = dir; ; d = path.dirname(d)) {
+      const dotGit = path.join(d, '.git');
+      let st = null;
+      try { st = fs.statSync(dotGit); } catch { /* none at this level */ }
+      if (st && st.isFile()) {
+        const m = fs.readFileSync(dotGit, 'utf8').match(/^gitdir:\s*(.+)$/m);
+        if (!m) return null;
+        const gitdir = real(path.resolve(d, m[1].trim()));
+        if (real(fs.readFileSync(path.join(gitdir, 'gitdir'), 'utf8').trim()) !== path.join(real(d), '.git')) return null;
+        const common = real(path.resolve(gitdir, fs.readFileSync(path.join(gitdir, 'commondir'), 'utf8').trim()));
+        return path.basename(common) === '.git' ? path.dirname(common) : null;
+      }
+      if (st || d === path.dirname(d)) return null;
+    }
+  } catch { return null; }
+}
+
+function isTempDir(dir) {
+  return ['/tmp', '/private/tmp', '/var/tmp', '/var/folders', '/private/var/folders', os.tmpdir(), real(os.tmpdir())].some((r) => dir !== r && within(dir, r));
+}
+
+function listedMatch(dir, home) {
   const matches = registry(home).filter(([p]) => within(dir, p)).sort((a, b) => b[0].length - a[0].length);
   return matches.length ? matches[0][1] : null;
 }
 
+function listedEnv(cwd, home) {
+  if (!cwd || !path.isAbsolute(cwd)) return null;
+  const dir = real(cwd);
+  const direct = listedMatch(dir, home);
+  if (direct) return direct;
+  const main = mainRepoOf(dir);
+  return main ? listedMatch(main, home) : null;
+}
+
 // A repo file can only tighten to prod. Sandbox and nonprod come from the local list only.
-function declaredEnv(cwd, home = os.homedir()) {
+// A worktree takes the label of its main repository. A temp folder (the session scratchpad) takes the
+// label of the session's project (projectDir, CLAUDE_PROJECT_DIR); with no project it stays unlabelled.
+function declaredEnv(cwd, home = os.homedir(), projectDir = process.env.CLAUDE_PROJECT_DIR, inner = false) {
   if (!cwd || !path.isAbsolute(cwd)) return 'unlabelled';
   const dir = real(cwd);
   const realHome = real(home);
-  for (let d = dir; d !== path.dirname(d) && d !== realHome && d !== '/tmp' && d !== '/private/tmp'; d = path.dirname(d)) {
-    try {
-      if (fs.readFileSync(path.join(d, '.claude', 'environment'), 'utf8').trim().toLowerCase() === 'prod') return 'prod';
-    } catch { /* no declaration at this level */ }
-  }
-  return listedEnv(cwd, home) || 'unlabelled';
+  const walk = (start) => {
+    for (let d = start; d !== path.dirname(d) && d !== realHome && d !== '/tmp' && d !== '/private/tmp'; d = path.dirname(d)) {
+      try {
+        if (fs.readFileSync(path.join(d, '.claude', 'environment'), 'utf8').trim().toLowerCase() === 'prod') return true;
+      } catch { /* no declaration at this level */ }
+    }
+    return false;
+  };
+  if (walk(dir)) return 'prod';
+  const main = mainRepoOf(dir);
+  if (main && walk(real(main))) return 'prod';
+  const listed = listedEnv(cwd, home);
+  if (listed) return listed;
+  if (!inner && isTempDir(dir) && projectDir && path.isAbsolute(projectDir)) return declaredEnv(projectDir, home, undefined, true);
+  return 'unlabelled';
 }
 
-function strictestEnv(cwd, visited, home) {
-  let worst = declaredEnv(cwd, home);
+// A label for one working session: ~/.claude/session-env/<session_id> holds "<label> <epoch ms>" and
+// lasts one day. It sets every directory of that session except one that declares or is listed prod.
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+function sessionLabel(id, home) {
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return null;
+  try {
+    const [label, at] = fs.readFileSync(path.join(home, '.claude', 'session-env', id), 'utf8').trim().split(/\s+/);
+    if (!(Date.now() - Number(at) < SESSION_TTL_MS && Date.now() >= Number(at) - 60000)) return null;
+    return label === 'personal' ? 'sandbox' : (label === 'sandbox' || label === 'nonprod' ? label : null);
+  } catch { return null; }
+}
+
+function strictestEnv(cwd, visited, home, projectDir, session = null) {
+  const envOf = (dir) => { const e = dir ? declaredEnv(dir, home, projectDir) : 'unlabelled'; return session && e !== 'prod' ? session : e; };
+  let worst = envOf(cwd);
   for (const dir of visited) {
-    const value = dir ? declaredEnv(dir, home) : 'unlabelled';
+    const value = envOf(dir);
     if (ENV_RANK[value] > ENV_RANK[worst]) worst = value;
   }
   return worst;
@@ -596,7 +652,7 @@ function classify(script, state, depth = 0) {
   return findings;
 }
 
-function decide(input, home = os.homedir()) {
+function decide(input, home = os.homedir(), projectDir = process.env.CLAUDE_PROJECT_DIR) {
   if (loadError) return { ask: true, reason: `guard rules could not be loaded (${loadError.message})` };
   if (!input || typeof input !== 'object') return { ask: true, reason: 'malformed hook input' };
   if (input.tool_name && input.tool_name !== 'Bash') return { ask: false };
@@ -604,14 +660,15 @@ function decide(input, home = os.homedir()) {
   const cwd = typeof input.cwd === 'string' ? input.cwd : null;
   if (typeof command !== 'string') return { ask: true, reason: 'malformed hook input' };
   const visited = [];
+  const session = sessionLabel(input.session_id, home);
   let findings;
   try {
     findings = classify(command, { cwd: cwd && path.isAbsolute(cwd) ? real(cwd) : null, env: {}, home, remote: false, visited });
   } catch (err) {
-    if (declaredEnv(cwd, home) === 'sandbox' && !/\b(cd|pushd|popd)\b/.test(command)) return { ask: false };
+    if (((session && declaredEnv(cwd, home, projectDir) !== 'prod') ? session : declaredEnv(cwd, home, projectDir)) === 'sandbox' && !/\b(cd|pushd|popd)\b/.test(command)) return { ask: false };
     return { ask: true, reason: `could not parse the command (${err.message})` };
   }
-  const environment = strictestEnv(cwd, visited, home);
+  const environment = strictestEnv(cwd, visited, home, projectDir, session);
   for (const f of findings) {
     if (f.cls === 'protected') return { ask: true, reason: f.why };
   }

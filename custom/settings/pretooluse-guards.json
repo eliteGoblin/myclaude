@@ -8,6 +8,11 @@
             "type": "command",
             "timeout": 5,
             "command": "CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qiE '(^|[;&|]\\s*)(sudo\\s+)?rm\\s' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[rR]|--recursive' && echo \"$CMD\" | grep -qE '(^|\\s)-[a-zA-Z]*[fF]|--force'; then echo 'BLOCKED by production-safety: rm with recursive+force. Use trash or rm -r without -f.' >&2; exit 2; fi"
+          },
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "node \"$HOME/.claude/scripts/hooks/env-guard-fsun.js\" || printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"production-safety: guard could not run\"}}'"
           }
         ]
       }

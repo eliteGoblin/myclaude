@@ -34,6 +34,7 @@ Compare and apply
   install [--dry-run]                     new machine: clone every source at its pin, then sync
   chrome-mcp <start|stop|status|doctor|setup|mcp>   one shared debug Chrome for all MCP clients
   usage [--json] [--since 24h|7d] [--session <id>]   plan usage % and local token totals (JSON for other sessions)
+  env [<label> [dir]] [--session [id]]    label a repository (worktrees follow) or one session for the production-safety guard
   complaints <list|check>                 Frank's complaints and requests as repeatable checks (requirements/complaints/)
   status                                  pins, state counts, unmanaged files in ~/.claude
   migrate-v1 --ecc-sha <sha> [--karpathy-sha <sha>]   convert a v1 manifest.json to v2
@@ -69,6 +70,7 @@ function main(argv) {
   // Async and needs no manifest, so it runs before buildCtx().
   if (cmd === 'chrome-mcp') return require('./lib/cmd-chrome-mcp').main(rest);
   if (cmd === 'usage') return require('./lib/cmd-usage').main(rest);
+  if (cmd === 'env') return require('./lib/cmd-env').main(rest);
   if (cmd === 'complaints') return require('./lib/cmd-complaints').main(rest);
   const fn = COMMANDS[cmd];
   if (!fn) {

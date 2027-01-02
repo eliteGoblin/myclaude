@@ -530,6 +530,23 @@ function recordReached(words, cwd, state) {
   }
 }
 
+// A directory word that is one simple variable ($S, ${S}, "$S", optionally followed by a literal /path) is
+// read from a literal assignment seen earlier in the same command, or from HOME, PWD or TMPDIR. Anything else
+// (command substitution, another variable, an unknown name) stays dynamic and is judged as an unknown directory.
+function resolveVar(word, vars, home, cwd) {
+  if (!word || !word.dynamic) return word;
+  const m = /^\$(?:([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\})((?:\/[^$`]*)?)$/.exec(word.text);
+  if (!m) return word;
+  const name = m[1] || m[2];
+  let value;
+  if (Object.prototype.hasOwnProperty.call(vars, name)) value = vars[name];
+  else if (name === 'HOME') value = home;
+  else if (name === 'PWD') value = cwd || undefined;
+  else if (name === 'TMPDIR') value = process.env.TMPDIR;
+  if (typeof value !== 'string' || value === '' || value.includes('$')) return word;
+  return { ...word, text: value + m[3], dynamic: false };
+}
+
 function classify(script, state, depth = 0) {
   if (depth > 6) throw new Error('nesting too deep');
   const { items, subs } = parse(script);
@@ -540,11 +557,19 @@ function classify(script, state, depth = 0) {
   let restoreCwd;
   const sticky = {};
   const dirStack = [];
+  const vars = { ...(state.vars || {}) };
+  const setVar = (w, op) => {
+    const eq = w.text.indexOf('=');
+    const name = w.text.slice(0, eq);
+    const kept = !w.dynamic && !/[$`]/.test(w.text) && (op === '&&' || op === ';' || op === '\n' || op === '');
+    if (kept) vars[name] = w.text.slice(eq + 1); else delete vars[name];
+  };
   for (const item of items) {
     if (restoreCwd !== undefined) { cwd = restoreCwd; restoreCwd = undefined; }
     if (item.type === 'open') { stack.push(cwd); continue; }
     if (item.type === 'close') { if (stack.length) cwd = stack.pop(); continue; }
     const { cmd } = item;
+    if (cmd.words.length && cmd.words.every((w) => /^[A-Za-z_][A-Za-z0-9_]*=/.test(w.text))) for (const w of cmd.words) setVar(w, cmd.op);
     const env = { ...state.env, ...sticky };
     const argv = unwrap(cmd.words, env);
     if (!argv.length) continue;
@@ -560,6 +585,7 @@ function classify(script, state, depth = 0) {
     const inlineTargets = RULES.targetEnv.filter((k) => env[k] !== undefined).map((k) => `${k}=${env[k]}`);
     const text = [state.outer || '', ...inlineTargets, ...argv.map((w) => w.text)].join(' ').trim();
     if (tool === 'export') {
+      for (const w of args) if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(w.text)) setVar(w, cmd.op);
       for (const w of args) {
         const eq = w.text.indexOf('=');
         if (eq > 0 && RULES.targetEnv.includes(w.text.slice(0, eq))) sticky[w.text.slice(0, eq)] = w.dynamic ? '$dynamic' : w.text.slice(eq + 1);
@@ -584,7 +610,7 @@ function classify(script, state, depth = 0) {
       continue;
     }
     if (tool === 'cd' || tool === 'pushd') {
-      const target = args.find((w) => !w.text.startsWith('-'));
+      const target = resolveVar(args.find((w) => !w.text.startsWith('-')), vars, state.home, cwd);
       let nextCwd = null;
       if (target && !target.dynamic && cwd) {
         const candidate = path.resolve(cwd, target.text.replace(/^~(?=\/|$)/, state.home));
@@ -615,11 +641,13 @@ function classify(script, state, depth = 0) {
       if (tool !== 'kubectl') continue;
     }
     let effectiveCwd = cwd;
-    const chdir = args.find((w) => w.text.startsWith('-chdir='));
+    const chdirWord = args.find((w) => w.text.startsWith('-chdir='));
+    const chdir = chdirWord && (chdirWord.dynamic ? (() => { const r = resolveVar({ ...chdirWord, text: chdirWord.text.slice(7) }, vars, state.home, cwd); return r.dynamic ? chdirWord : { ...r, text: '-chdir=' + r.text }; })() : chdirWord);
     if (chdir) { effectiveCwd = chdir.dynamic || !cwd ? null : path.resolve(cwd, chdir.text.slice(7)); state.visited.push(effectiveCwd); }
     if (tool === 'git') {
       const c = args.findIndex((w) => w.text === '-C');
-      if (c >= 0 && args[c + 1]) { effectiveCwd = args[c + 1].dynamic || !cwd ? null : path.resolve(cwd, args[c + 1].text); state.visited.push(effectiveCwd); }
+      const cw = c >= 0 && args[c + 1] ? resolveVar(args[c + 1], vars, state.home, cwd) : null;
+      if (cw) { effectiveCwd = cw.dynamic || !cwd ? null : path.resolve(cwd, cw.text); state.visited.push(effectiveCwd); }
       const f = gitFinding(args, effectiveCwd);
       if (f) recordReached(flagValues(args, ['--work-tree', '--git-dir']), effectiveCwd, state);
       if (f) findings.push({ ...f, cwd: effectiveCwd, tool, args, env, text });

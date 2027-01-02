@@ -459,3 +459,18 @@ test('myclaude env: labels the main repository from a worktree, and one session'
   assert.notEqual(run('prod', '--session').status, 0);
   assert.notEqual(run('bogus').status, 0);
 });
+
+// ---- cd to a directory given by a variable ----
+
+test('cd with a variable: a literal assignment earlier in the command is resolved, anything else stays unknown', () => {
+  const Q = `node reset.cjs "DELETE FROM t"`;
+  const sb = P.tree;
+  const from = P.main;
+  assert.equal(hook(from, `cd ${sb}; ${Q}`), 'allow');
+  for (const c of [`S=${sb}; cd $S; ${Q}`, `S="${sb}"; cd "$S" && ${Q}`, `export S=${sb}; cd \${S}; ${Q}`, `S=/x; S=${sb}; cd $S; ${Q}`, `S=${sb} && pushd $S && ${Q}`]) assert.equal(hook(from, c), 'allow', c);
+  assert.equal(hook(from, `HOME=${sb}; cd $HOME; ${Q}`), 'allow');
+  for (const where of [dirs.prod, dirs.unlabelled]) assert.equal(hook(from, `S=${where}; cd $S; ${Q}`), 'ask', where);
+  assert.equal(hook(from, `S=${sb}; S=${dirs.prod}; cd $S; ${Q}`), 'ask');
+  for (const c of [`cd $(mktemp -d); ${Q}`, `cd $UNKNOWN; ${Q}`, `S=$(mktemp -d); cd $S; ${Q}`, `S=$OTHER; cd $S; ${Q}`, `cd $S; ${Q}`]) assert.equal(hook(from, c), 'ask', c);
+  assert.equal(hook(from, `D=${sb}; cd "$D" && psql -c "DELETE FROM t"`), 'allow');
+});
